@@ -984,10 +984,10 @@ def test_filelock_is_pinned_to_the_reviewed_version():
     exactly, as pyinstaller is and as the hub library is on the base branch
     (its own security round), so an install without the lockfile cannot pull
     a version nobody reviewed. `--remove-model` leans on filelock's Timeout
-    being what WeakFileLock raises; that was read at 3.32.2, the version the
+    being what WeakFileLock raises; that was read at 4.7.0, the version the
     lockfile resolves."""
     (declared,) = declared_dependency("filelock")
-    assert declared == "filelock==3.32.2", f"not the exact reviewed version: {declared}"
+    assert declared == "filelock==4.7.0", f"not the exact reviewed version: {declared}"
 
 
 # --- the command: exit codes and signals (unit) -----------------------------
