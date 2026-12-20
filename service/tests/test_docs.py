@@ -50,7 +50,9 @@ AGENTS_MD = REPO / "AGENTS.md"
 PLUGIN_CHOICE = REPO / ".agents" / "on-purpose.json"
 INSTALLED_SKILLS = REPO / ".agents" / "skills"
 BRIEF = REPO / "docs" / "brief.md"
-WORKFLOWS = REPO / ".github" / "workflows"
+# Retain the packaging and pinning checks against the last build recipe.
+# This fixture lives outside GitHub's active workflow directory.
+WORKFLOWS = REPO / "service" / "tests" / "retired-ci"
 WORKFLOW_SUFFIXES = (".yml", ".yaml")  # GitHub runs both
 CI_WORKFLOW = WORKFLOWS / "ci.yml"
 LUA_PLUGIN_TESTS = REPO / "service" / "tests" / "test_lua_plugin.py"
@@ -169,6 +171,12 @@ def _workflows() -> list[Path]:
     return sorted(path for path in WORKFLOWS.iterdir() if path.suffix in WORKFLOW_SUFFIXES)
 
 
+def test_github_actions_remains_retired():
+    directory = REPO / ".github" / "workflows"
+    assert not any(directory.glob("*.yml"))
+    assert not any(directory.glob("*.yaml"))
+
+
 def test_docs_name_only_workflows_that_exist():
     """Card #402, round 2: the release steps were folded into ci.yml and
     release.yml removed. A doc that still names a workflow file that is not
@@ -178,7 +186,7 @@ def test_docs_name_only_workflows_that_exist():
     for doc in DOCS:
         for lineno, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
             for name in re.findall(rf"\.github/workflows/([\w.-]+(?:{suffixes}))", line):
-                if not (WORKFLOWS / name).is_file():
+                if not (REPO / ".github" / "workflows" / name).is_file():
                     stale.append(f"{doc.relative_to(REPO)}:{lineno}: {name}")
     assert not stale, f"docs name workflow files that do not exist: {stale}"
 
