@@ -33,22 +33,12 @@ every session.
   others; needs the `build` extra, see readme.md § Building the executable)
 - test: `.venv/bin/python -m pytest` — from the repo root, locally; add
   `--build-binary` to build the executable first and smoke-test it
-- test in CI: `uv sync --locked --extra dev --extra build --extra cloud --extra openai && uv run pytest -q --build-binary`
-  — from `service/`, in `.github/workflows/ci.yml`, on macOS; this is the run
-  that gates merges, so it builds the executable and smoke-tests it on every
-  run; the `cloud` and `openai` extras are there so the executable carries
-  both SDKs (card #434)
-- build in CI: `uv sync --locked --extra dev --extra build --extra cloud --extra openai && uv run pytest -v -rs tests/test_binary.py tests/test_lua_plugin.py tests/test_package_plugin.py --build-binary`
-  — from `service/`, in the same workflow's `build-windows` job on a Windows
-  runner; builds `melampus.exe` the way the test command does, runs the
-  executable's smoke tests against it, runs the plugin tests with the Lua the
-  job installs (Lua 5.1, Lightroom's own) so the command the plugin builds for
-  cmd.exe is run by cmd.exe against `melampus.exe`, runs the packaging tests
-  so the Windows zip ships from a script tested on Windows (card #402), and
-  uploads it as the `melampus-windows` artifact; both jobs then package the
-  plugin zip through `tools/package_plugin.py`, and on a pushed `v*` tag the
-  same workflow's `release` job attaches `Melampus-macOS.zip` and
-  `Melampus-Windows.zip` to the GitHub release (card #402)
+- Full macOS test from `service/` with the executable and both SDKs
+  `uv sync --locked --extra dev --extra build --extra cloud --extra openai && uv run pytest -q --build-binary`
+- Windows build verification from `service/` with Lua 5.1 installed
+  `uv sync --locked --extra dev --extra build --extra cloud --extra openai && uv run pytest -v -rs tests/test_binary.py tests/test_lua_plugin.py tests/test_package_plugin.py --build-binary`
+- Package the plug-in locally with `uv run python ../tools/package_plugin.py`
+  from `service/` after building. Publish packages separately.
 - lint: none adopted
 - run: the service half, per `docs/architecture.md`
 
@@ -56,25 +46,12 @@ Two things here differ from every other python repo, both deliberately:
 
 - **The lockfile is `service/uv.lock`, not at the repo root.** A tool that
   looks only at the root concludes there's no lockfile.
-- **There are two test commands, and they collect the same tests.** Locally
-  it is `.venv/bin/python -m pytest` from the repo root: `pytest.ini` pins
-  `testpaths = service/tests` and excludes `_old/`, whose stale `melampus`
-  package would otherwise shadow the real one on `sys.path`. CI runs
-  `uv sync --locked --extra dev --extra build --extra cloud --extra openai && uv run pytest -q --build-binary`
-  from `service/`, where `service/pyproject.toml` pins the same `tests/` path,
-  because the runner has no `.venv` and `uv sync --locked` builds one from
-  `service/uv.lock` (installing exactly the lockfile, and failing if it has
-  drifted from `service/pyproject.toml`). CI always passes `--build-binary`,
-  so the executable is built and smoke-tested on the run that gates merges;
-  locally it is opt-in because the build takes a minute. The two runs differ
-  only in skips: without `--build-binary` the executable's smoke tests skip
-  unless an existing build is there to run against. `test_escalation.py`
-  skips either way (with the anthropic and openai SDKs absent, the tests that
-  need them; with the SDKs installed, as CI's `cloud` and `openai` extras do,
-  those that assert their absence); in CI the corpus-backed tests in
-  `test_quality.py` skip too, because `fixtures/` is gitignored and absent on
-  the runner, as does the installed-checkout test in `test_docs.py`, because
-  the runner has no on-purpose install outputs.
+- **There are two test commands for macOS.** The root command uses the existing
+  virtual environment. The full command in `service/` installs dependencies
+  from `service/uv.lock` and rebuilds the executable. Without `--build-binary`,
+  the smoke tests use an existing build and skip when there is no build.
+  Both commands collect the same service tests. The results differ only in skips
+  caused by a missing build, optional tools or fixtures.
 
 ## the split, and why
 
@@ -98,15 +75,12 @@ without launching Lightroom. Test it there first; the Lua side is thin glue.
   greg to run, never fetched by an agent.
 - Tests never need the network or model weights.
 
-## the macos CI deviation is correct
+## Local verification
 
-CI runs on `macos-latest`, not the house linux runner, because `mlx-vlm`
-ships Apple Silicon wheels only — on anything else the tests would not run at
-all. It installs uv and lua through brew (lua enables the plugin tests, which
-self-skip without it, and `luac -p` syntax-checks every plugin file).
-
-This is a recorded deviation, not drift. Don't standardize it away. It is
-also, as of 2026-08-19, the only CI in the estate that actually runs.
+GitHub Actions is disabled. The retired workflow in
+`service/tests/fixtures/retired-ci/ci.yml` is test input for the packaging and
+dependency checks. It cannot start a build. Use an Apple Silicon Mac for MLX
+and a Windows machine to test the Windows executable and command quoting.
 
 ## conventions
 

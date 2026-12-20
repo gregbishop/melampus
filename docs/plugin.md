@@ -20,7 +20,7 @@ folder should hold it and what the file is called.
 
 1. Get the folder, one of two ways.
 
-   **From a release.** Each tagged release on the
+   **From a release.** When packages are available, the
    [Releases page](https://github.com/gregbishop/melampus/releases) carries one
    zip per platform, `Melampus-macOS.zip` and `Melampus-Windows.zip`, holding
    the plugin folder with the executable already inside it. Unpack it
@@ -38,16 +38,16 @@ folder should hold it and what the file is called.
    (`plugin/Melampus.lrplugin` for a build from source). It should report
    *Installed and running*.
 
-3. **Library → Plug-in Extras → Melampus: Settings…** Leave **Dry Run** on. To
+3. **Library → Plug-in Extras → Melampus: Settings…** Leave **Preview only** on. To
    import results produced elsewhere (`melampus-id … --plugin-out
    plugin_results.json`), Choose → select that file; otherwise leave it empty.
 
-4. Select photos, then **Plug-in Extras → Melampus: Import Identifications…**
+4. Select photos, then **Plug-in Extras → Melampus: Identify Selected Photos…**
    It reports what it would change and writes nothing.
 
-5. Satisfied? Turn off Dry Run in Settings and run again.
+5. Satisfied? Turn off Preview only in Settings and run again.
 
-6. **Plug-in Extras → Melampus: Review Queue** builds the smart collections.
+6. **Plug-in Extras → Melampus: Set Up Review Collections** builds the smart collections.
 
 7. Open `Melampus > Needs Review`. In the Metadata panel switch the preset
    dropdown to **Melampus**. Set *Review Verdict* per photo in loupe; type into
@@ -89,8 +89,7 @@ folder against them, even under a drive's `\tmp`.
 Where inference runs is the user's choice (card #403): a preference named
 `engine`, one of `mlx`, `ollama`, `openai`, `claude`, and since card #423
 `claude-code` or `codex`, in the plugin's preferences beside `profile`, and
-since card #405 a picker in Settings under **Where identification runs**
-(readme.md § Reviewing in Lightroom shows it, `docs/settings-dialog.png`).
+since card #405 a picker in Settings under **Where identification runs**.
 
 `docs/settings-dialog.png` predates the two CLI engines and the line under
 the picker: it shows the four-engine picker of card #405.
@@ -337,10 +336,8 @@ skip cleanly when no interpreter is present:
 - **The JSON parser's tests** plus a parse of 1,093 real records.
 - **`luac -p` over every plugin file**, which has already caught a real bug.
 
-Lightroom itself runs **Lua 5.1**. A local run and the macOS CI job use
-whatever Lua is installed (brew's, currently 5.5), so there these catch logic
-errors only; the Windows CI job installs Lua 5.1, Lightroom's own, and runs the
-same suites on it, so dialect differences are caught there.
+Lightroom Classic runs **Lua 5.1**. Run the suite with Lua 5.1 to check for
+dialect differences. Newer Lua versions can still check the plug-in logic.
 
 ---
 
