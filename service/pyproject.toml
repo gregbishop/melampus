@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -13,7 +13,7 @@ dependencies = [
     # cloud provider instead — see readme.md § Windows.
     "mlx-vlm>=0.6.7; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "pydantic>=2.9",
-    "pillow>=11",
+    "pillow>=13.0.0",
     # quality.py imports these directly; declared so non-mac installs get them
     # rather than borrowing them transitively from mlx-vlm. opencv is gated to
     # the platforms where mlx-vlm is absent: mlx-vlm already requires the full
@@ -31,7 +31,7 @@ dependencies = [
     # download.py catches filelock's Timeout directly (card #408, --remove-model
     # refused while a download holds the hub library's per-file lock); declared
     # rather than borrowed from huggingface_hub, whose dependency it is.
-    "filelock==3.32.2",
+    "filelock==4.7.0",
 ]
 
 [project.optional-dependencies]
@@ -51,6 +51,14 @@ build = ["pyinstaller==6.22.3"]
 
 [project.scripts]
 melampus-id = "melampus.cli:main"
+
+[tool.uv]
+# Keep the HTTP clients and PyInstaller on patched dependencies when re-locking.
+constraint-dependencies = [
+    "certifi>=2026.10.18",
+    "urllib3>=2.8.0",
+    "setuptools>=84.1.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
