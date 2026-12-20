@@ -52,7 +52,7 @@ INSTALLED_SKILLS = REPO / ".agents" / "skills"
 BRIEF = REPO / "docs" / "brief.md"
 # Retain the packaging and pinning checks against the last build recipe.
 # This fixture lives outside GitHub's active workflow directory.
-WORKFLOWS = REPO / "service" / "tests" / "fixtures" / "retired-ci"
+WORKFLOWS = REPO / "service" / "tests" / "retired-ci"
 WORKFLOW_SUFFIXES = (".yml", ".yaml")  # GitHub runs both
 CI_WORKFLOW = WORKFLOWS / "ci.yml"
 LUA_PLUGIN_TESTS = REPO / "service" / "tests" / "test_lua_plugin.py"

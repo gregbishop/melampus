@@ -78,7 +78,7 @@ without launching Lightroom. Test it there first; the Lua side is thin glue.
 ## Local verification
 
 GitHub Actions is disabled. The retired workflow in
-`service/tests/fixtures/retired-ci/ci.yml` is test input for the packaging and
+`service/tests/retired-ci/ci.yml` is test input for the packaging and
 dependency checks. It cannot start a build. Use an Apple Silicon Mac for MLX
 and a Windows machine to test the Windows executable and command quoting.
 
